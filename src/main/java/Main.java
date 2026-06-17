@@ -354,8 +354,6 @@ public class Main {
             return;
         }
 
-        reapFinishedJobs();
-
         Redirection redirection = extractRedirection(parts);
         boolean background = isBackgroundJob(parts);
 
@@ -662,7 +660,9 @@ private static void reapFinishedJobs() {
         System.out.println("[" + jobId + "] " + process.pid());
     }
 
-   private static void runJobs(Redirection redirection) throws Exception {
+          private static void runJobs(Redirection redirection) throws Exception {
+
+    List<Job> completedJobs = new ArrayList<>();
 
     for (int i = 0; i < JOBS.size(); i++) {
 
@@ -676,20 +676,40 @@ private static void reapFinishedJobs() {
             marker = "-";
         }
 
-        writeStdout(
-                redirection.outputFile,
-                redirection.outputAppend,
-                String.format(
-                        "[%d]%s  %-24s%s%n",
-                        job.id,
-                        marker,
-                        "Running",
-                        job.command
-                )
-        );
-    }
-}
+        if (job.process.isAlive()) {
 
+            writeStdout(
+                    redirection.outputFile,
+                    redirection.outputAppend,
+                    String.format(
+                            "[%d]%s  %-24s%s &%n",
+                            job.id,
+                            marker,
+                            "Running",
+                            job.command
+                    )
+            );
+
+        } else {
+
+            writeStdout(
+                    redirection.outputFile,
+                    redirection.outputAppend,
+                    String.format(
+                            "[%d]%s  %-24s%s%n",
+                            job.id,
+                            marker,
+                            "Done",
+                            job.command
+                    )
+            );
+
+            completedJobs.add(job);
+        }
+    }
+
+    JOBS.removeAll(completedJobs);
+}
     private static void runPipeline(
             List<String> parts,
             Redirection redirection,
