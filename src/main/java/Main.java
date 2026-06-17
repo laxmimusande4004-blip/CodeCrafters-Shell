@@ -664,16 +664,21 @@ public class Main {
     }
 
     private static void runJobs(Redirection redirection) throws Exception {
-        reapFinishedJobs();
+    reapFinishedJobs();
 
-        for (Job job : JOBS) {
-            writeStdout(
-                    redirection.outputFile,
-                    redirection.outputAppend,
-                    "[" + job.id + "]  Running                 "
-                            + job.command + System.lineSeparator());
-        }
+    for (Job job : JOBS) {
+        writeStdout(
+                redirection.outputFile,
+                redirection.outputAppend,
+                String.format(
+                        "[%d]+  %-24s%s%n",
+                        job.id,
+                        "Running",
+                        job.command
+                )
+        );
     }
+}
 
     private static void runPipeline(
             List<String> parts,
