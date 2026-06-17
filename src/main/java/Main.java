@@ -682,13 +682,12 @@ private static void reapFinishedJobs() {
                     redirection.outputFile,
                     redirection.outputAppend,
                     String.format(
-                            "[%d]%s  %-24s%s &%n",
-                            job.id,
-                            marker,
-                            "Running",
-                            job.command
-                    )
-            );
+    "[%d]%s  %-24s%s%n",
+    job.id,
+    marker,
+    "Running",
+    job.command
+                            ) 
 
         } else {
 
