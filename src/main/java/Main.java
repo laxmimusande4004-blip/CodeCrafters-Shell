@@ -659,20 +659,28 @@ public class Main {
         System.out.println("[" + jobId + "] " + process.pid());
     }
 
-    private static void reapFinishedJobs() {
-        JOBS.removeIf(job -> !job.process.isAlive());
-    }
-
-    private static void runJobs(Redirection redirection) throws Exception {
+   private static void runJobs(Redirection redirection) throws Exception {
     reapFinishedJobs();
 
-    for (Job job : JOBS) {
+    for (int i = 0; i < JOBS.size(); i++) {
+
+        Job job = JOBS.get(i);
+
+        String marker = " ";
+
+        if (i == JOBS.size() - 1) {
+            marker = "+";
+        } else if (i == JOBS.size() - 2) {
+            marker = "-";
+        }
+
         writeStdout(
                 redirection.outputFile,
                 redirection.outputAppend,
                 String.format(
-                        "[%d]+  %-24s%s%n",
+                        "[%d]%s  %-24s%s%n",
                         job.id,
+                        marker,
                         "Running",
                         job.command
                 )
