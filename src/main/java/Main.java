@@ -651,16 +651,18 @@ public class Main {
                             + System.lineSeparator());
         }
     }
+private static void reapFinishedJobs() {
+    JOBS.removeIf(job -> !job.process.isAlive());
+}
 
     private static void addJob(Process process, String command) {
-        reapFinishedJobs();
+    
         int jobId = nextJobId++;
         JOBS.add(new Job(jobId, process, command));
         System.out.println("[" + jobId + "] " + process.pid());
     }
 
    private static void runJobs(Redirection redirection) throws Exception {
-    reapFinishedJobs();
 
     for (int i = 0; i < JOBS.size(); i++) {
 
