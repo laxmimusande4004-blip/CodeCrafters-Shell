@@ -5,14 +5,21 @@ public class Main {
         Scanner scanner = new Scanner(System.in);
 
         while (true) {
-            // Print the shell prompt
+            // Print prompt
             System.out.print("$ ");
 
-            // Read user input
-            String command = scanner.nextLine();
+            // Read input
+            String input = scanner.nextLine();
 
-            // Print error message for every command
-            System.out.println(command + ": command not found");
+            // Exit the shell
+            if (input.equals("exit")) {
+                break;
+            }
+
+            // Invalid command
+            System.out.println(input + ": command not found");
         }
+
+        scanner.close();
     }
 }
