@@ -1,11 +1,10 @@
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
-public class Shell {
+public class Main {
 
     // Model class to track background jobs
     static class Job {
@@ -24,7 +23,6 @@ public class Shell {
         }
     }
 
-    // Central job table
     private static final List<Job> jobTable = new ArrayList<>();
     private static int nextJobId = 1;
 
@@ -41,11 +39,9 @@ public class Shell {
             if (input.equals("jobs")) {
                 handleJobsCommand();
             } else if (input.endsWith("&")) {
-                // Handle launching a background job
                 String command = input.substring(0, input.length() - 1).trim();
                 startBackgroundJob(command);
             } else {
-                // Execute normal foreground command (simplified)
                 executeForegroundCommand(input);
             }
         }
@@ -53,7 +49,8 @@ public class Shell {
 
     private static void startBackgroundJob(String command) {
         try {
-            // Split command by whitespace (naive implementation)
+            // Note: Basic splitting. If commands have arguments with spaces, 
+            // you might need a more sophisticated shell lexer/tokenizer.
             String[] args = command.split("\\s+");
             ProcessBuilder pb = new ProcessBuilder(args);
             Process process = pb.start();
@@ -69,16 +66,14 @@ public class Shell {
     }
 
     private static void handleJobsCommand() {
-        // 1. Reaping Phase: Check all jobs to see if they've transitioned to 'Done'
+        // 1. Reap multiple jobs non-blockingly
         for (Job job : jobTable) {
-            // Using non-blocking check: !process.isAlive() means it has terminated
             if (job.status.equals("Running") && !job.process.isAlive()) {
                 job.status = "Done";
             }
         }
 
-        // 2. Marker Calculation Phase: Assign markers based on CURRENTly listed jobs
-        // Sort active jobs by job ID to find the highest and second highest
+        // 2. Sort to safely calculate markers based on the current active list
         List<Job> sortedJobs = new ArrayList<>(jobTable);
         sortedJobs.sort(Comparator.comparingInt(j -> j.id));
 
@@ -92,7 +87,7 @@ public class Shell {
             secondHighestId = sortedJobs.get(sortedJobs.size() - 2).id;
         }
 
-        // 3. Output Phase: Print the jobs with correct alignment and markers
+        // 3. Print the jobs with dynamic indicators
         for (Job job : sortedJobs) {
             char marker = ' ';
             if (job.id == highestId) {
@@ -101,14 +96,12 @@ public class Shell {
                 marker = '-';
             }
 
-            // Append & back to background commands in output to match tester format if required
+            // Append the & back to the string to match standard 'jobs' specification output
             String displayCmd = job.command + " &";
-            
-            // Format example: [1]+  Running                 sleep 100 &
             System.out.printf("[%d]%c  %-24s%s\n", job.id, marker, job.status, displayCmd);
         }
 
-        // 4. Purge Phase: Remove jobs that were reported as 'Done' so they don't show up next time
+        // 4. Purge phase: Clear out completed tasks so they disappear on the next call
         jobTable.removeIf(job -> job.status.equals("Done"));
     }
 
