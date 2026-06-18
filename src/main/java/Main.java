@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-public class Shell { // Changed back to match Shell.java filename
+public class Main { // Must be 'Main' to match Main.java filename
 
     static class Job {
         int id;
@@ -63,12 +63,14 @@ public class Shell { // Changed back to match Shell.java filename
     }
 
     private static void handleJobsCommand() {
+        // 1. Check all running processes to see if they completed
         for (Job job : jobTable) {
             if (job.status.equals("Running") && !job.process.isAlive()) {
                 job.status = "Done";
             }
         }
 
+        // 2. Sort current active/done list to properly assign +/- markers
         List<Job> sortedJobs = new ArrayList<>(jobTable);
         sortedJobs.sort(Comparator.comparingInt(j -> j.id));
 
@@ -82,6 +84,7 @@ public class Shell { // Changed back to match Shell.java filename
             secondHighestId = sortedJobs.get(sortedJobs.size() - 2).id;
         }
 
+        // 3. Print current jobs matching standard shell format
         for (Job job : sortedJobs) {
             char marker = ' ';
             if (job.id == highestId) {
@@ -94,6 +97,7 @@ public class Shell { // Changed back to match Shell.java filename
             System.out.printf("[%d]%c  %-24s%s\n", job.id, marker, job.status, displayCmd);
         }
 
+        // 4. Purge done jobs so they don't show up on subsequent calls
         jobTable.removeIf(job -> job.status.equals("Done"));
     }
 
