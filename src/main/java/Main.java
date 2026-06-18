@@ -72,18 +72,18 @@ public class Main {
         }
     }
 
-    private static class Job {
-        int id;
-        Process process;
-        String command;
+   private static class Job {
+    int id;
+    Process process;
+    String command;
+    boolean done = false;
 
-        Job(int id, Process process, String command) {
-            this.id = id;
-            this.process = process;
-            this.command = command;
-        }
+    Job(int id, Process process, String command) {
+        this.id = id;
+        this.process = process;
+        this.command = command;
     }
-
+}
     private static Path findExecutable(String command) {
         String pathEnv = System.getenv("PATH");
 
@@ -650,19 +650,30 @@ public class Main {
         }
     }
 private static void reapFinishedJobs() {
-    JOBS.removeIf(job -> !job.process.isAlive());
+    for (Job job : JOBS) {
+        if (!job.done && !job.process.isAlive()) {
+            job.done = true;
+        }
+    }
 }
 
     private static void addJob(Process process, String command) {
-    
-        int jobId = nextJobId++;
-        JOBS.add(new Job(jobId, process, command));
-        System.out.println("[" + jobId + "] " + process.pid());
+
+    if (command.endsWith("&")) {
+        command = command.substring(0, command.length() - 1).trim();
     }
 
-          private static void runJobs(Redirection redirection) throws Exception {
+    int jobId = nextJobId++;
 
-    List<Job> completedJobs = new ArrayList<>();
+    JOBS.add(new Job(jobId, process, command));
+
+    System.out.println("[" + jobId + "] " + process.pid());
+}
+         private static void runJobs(Redirection redirection) throws Exception {
+
+    reapFinishedJobs();
+
+    List<Job> remove = new ArrayList<>();
 
     for (int i = 0; i < JOBS.size(); i++) {
 
@@ -670,26 +681,12 @@ private static void reapFinishedJobs() {
 
         String marker = " ";
 
-        if (i == JOBS.size() - 1) {
+        if (i == JOBS.size() - 1)
             marker = "+";
-        } else if (i == JOBS.size() - 2) {
+        else if (i == JOBS.size() - 2)
             marker = "-";
-        }
 
-        if (job.process.isAlive()) {
-
-            writeStdout(
-                    redirection.outputFile,
-                    redirection.outputAppend,
-                    String.format(
-    "[%d]%s  %-24s%s%n",
-    job.id,
-    marker,
-    "Running",
-    job.command
-                            ) 
-
-        } else {
+        if (job.done) {
 
             writeStdout(
                     redirection.outputFile,
@@ -703,12 +700,27 @@ private static void reapFinishedJobs() {
                     )
             );
 
-            completedJobs.add(job);
+            remove.add(job);
+
+        } else {
+
+            writeStdout(
+                    redirection.outputFile,
+                    redirection.outputAppend,
+                    String.format(
+                            "[%d]%s  %-24s%s &%n",
+                            job.id,
+                            marker,
+                            "Running",
+                            job.command
+                    )
+            );
         }
     }
 
-    JOBS.removeAll(completedJobs);
+    JOBS.removeAll(remove);
 }
+
     private static void runPipeline(
             List<String> parts,
             Redirection redirection,
