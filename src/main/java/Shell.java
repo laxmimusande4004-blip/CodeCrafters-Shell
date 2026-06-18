@@ -4,15 +4,14 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-public class Main {
+public class Shell { // Changed back to match Shell.java filename
 
-    // Model class to track background jobs
     static class Job {
         int id;
         long pid;
         Process process;
         String command;
-        String status; // "Running" or "Done"
+        String status;
 
         public Job(int id, Process process, String command) {
             this.id = id;
@@ -49,8 +48,6 @@ public class Main {
 
     private static void startBackgroundJob(String command) {
         try {
-            // Note: Basic splitting. If commands have arguments with spaces, 
-            // you might need a more sophisticated shell lexer/tokenizer.
             String[] args = command.split("\\s+");
             ProcessBuilder pb = new ProcessBuilder(args);
             Process process = pb.start();
@@ -66,14 +63,12 @@ public class Main {
     }
 
     private static void handleJobsCommand() {
-        // 1. Reap multiple jobs non-blockingly
         for (Job job : jobTable) {
             if (job.status.equals("Running") && !job.process.isAlive()) {
                 job.status = "Done";
             }
         }
 
-        // 2. Sort to safely calculate markers based on the current active list
         List<Job> sortedJobs = new ArrayList<>(jobTable);
         sortedJobs.sort(Comparator.comparingInt(j -> j.id));
 
@@ -87,7 +82,6 @@ public class Main {
             secondHighestId = sortedJobs.get(sortedJobs.size() - 2).id;
         }
 
-        // 3. Print the jobs with dynamic indicators
         for (Job job : sortedJobs) {
             char marker = ' ';
             if (job.id == highestId) {
@@ -96,12 +90,10 @@ public class Main {
                 marker = '-';
             }
 
-            // Append the & back to the string to match standard 'jobs' specification output
             String displayCmd = job.command + " &";
             System.out.printf("[%d]%c  %-24s%s\n", job.id, marker, job.status, displayCmd);
         }
 
-        // 4. Purge phase: Clear out completed tasks so they disappear on the next call
         jobTable.removeIf(job -> job.status.equals("Done"));
     }
 
