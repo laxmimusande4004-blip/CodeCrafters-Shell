@@ -84,23 +84,31 @@ if (input.startsWith("type ")) {
         ProcessBuilder pb = new ProcessBuilder(parts);
         pb.redirectErrorStream(true);
 
-        Process process = pb.start();
+       Process process = pb.start();
 
-        // Forward child process output to shell output
-        forwardOutput(process);
+if (background) {
+    forwardOutput(process);
 
-        if (background) {
-            int jobId = nextJobId++;
+    int jobId = nextJobId++;
+    jobs.add(new Job(jobId, process, command));
 
-            jobs.add(new Job(jobId, process, command));
+    System.out.println("[" + jobId + "] " + process.pid());
+} else {
 
-            System.out.println("[" + jobId + "] " + process.pid());
-        } else {
-            try {
-                process.waitFor();
-            } catch (InterruptedException ignored) {
-            }
+    try (BufferedReader reader = new BufferedReader(
+            new InputStreamReader(process.getInputStream()))) {
+
+        String line;
+        while ((line = reader.readLine()) != null) {
+            System.out.println(line);
         }
+    }
+
+    try {
+        process.waitFor();
+    } catch (InterruptedException ignored) {
+    }
+}
     }
 
     private static void forwardOutput(Process process) {
