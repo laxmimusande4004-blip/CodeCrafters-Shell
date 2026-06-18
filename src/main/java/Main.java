@@ -49,11 +49,22 @@ public class Main {
                 break;
             }
 
-            if (input.equals("jobs")) {
-                printJobs();
-                continue;
-            }
+           if (input.equals("jobs")) {
+    printJobs();
+    continue;
+}
 
+if (input.startsWith("type ")) {
+    String cmd = input.substring(5).trim();
+
+    if (cmd.equals("jobs")) {
+        System.out.println("jobs is a shell builtin");
+    } else {
+        System.out.println(cmd + ": not found");
+    }
+
+    continue;
+}
             boolean background = false;
 
             if (input.endsWith("&")) {
