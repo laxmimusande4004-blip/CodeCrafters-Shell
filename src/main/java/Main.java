@@ -74,6 +74,9 @@ public class Main {
 
         Process process = pb.start();
 
+        // Forward child process output to shell output
+        forwardOutput(process);
+
         if (background) {
             int jobId = nextJobId++;
 
@@ -88,18 +91,37 @@ public class Main {
         }
     }
 
+    private static void forwardOutput(Process process) {
+        Thread thread = new Thread(() -> {
+            try (BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(process.getInputStream()))) {
+
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    System.out.println(line);
+                    System.out.flush();
+                }
+
+            } catch (IOException ignored) {
+            }
+        });
+
+        thread.setDaemon(true);
+        thread.start();
+    }
+
     private static void printJobs() {
 
         List<Job> jobsToRemove = new ArrayList<>();
 
-        // Non-blocking check for completed jobs
+        // Check all jobs for completion (non-blocking)
         for (Job job : jobs) {
             if (!job.done) {
                 try {
                     job.process.exitValue();
                     job.done = true;
                 } catch (IllegalThreadStateException ignored) {
-                    // Process is still running
+                    // Process still running
                 }
             }
         }
@@ -138,7 +160,7 @@ public class Main {
                     job.command
             );
 
-            // Done jobs should be displayed once, then removed
+            // Done jobs are displayed once, then removed
             if (job.done) {
                 jobsToRemove.add(job);
             }
