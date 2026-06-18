@@ -4,7 +4,6 @@ import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 public class Main {
 
@@ -137,12 +136,8 @@ if (background) {
         // Check all jobs for completion (non-blocking)
         for (Job job : jobs) {
     if (!job.done) {
-        try {
-            if (job.process.waitFor(0, TimeUnit.MILLISECONDS)) {
-    job.done = true;
-}
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
+        if (!job.process.isAlive()) {
+            job.done = true;
         }
     }
 }
