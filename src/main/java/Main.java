@@ -92,14 +92,19 @@ public class Main {
 
         List<Job> jobsToRemove = new ArrayList<>();
 
-        // Check ALL jobs for completion
+        // Non-blocking check for completed jobs
         for (Job job : jobs) {
-            if (!job.done && !job.process.isAlive()) {
-                job.done = true;
+            if (!job.done) {
+                try {
+                    job.process.exitValue();
+                    job.done = true;
+                } catch (IllegalThreadStateException ignored) {
+                    // Process is still running
+                }
             }
         }
 
-        // Calculate markers based on CURRENT jobs list
+        // Find highest and second-highest job IDs
         int highest = -1;
         int secondHighest = -1;
 
@@ -133,12 +138,12 @@ public class Main {
                     job.command
             );
 
+            // Done jobs should be displayed once, then removed
             if (job.done) {
                 jobsToRemove.add(job);
             }
         }
 
-        // Remove completed jobs AFTER printing them once
         jobs.removeAll(jobsToRemove);
     }
 }
