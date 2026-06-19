@@ -852,6 +852,23 @@ public class Main {
         }
     }
 
+    private static boolean isValidIdentifier(String name) {
+        if (name == null || name.isEmpty()) {
+            return false;
+        }
+        char first = name.charAt(0);
+        if (!Character.isLetter(first) && first != '_') {
+            return false;
+        }
+        for (int i = 1; i < name.length(); i++) {
+            char c = name.charAt(i);
+            if (!Character.isLetterOrDigit(c) && c != '_') {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private static void runDeclare(List<String> parts, Redirection redirection) throws Exception {
         if (parts.size() >= 3 && parts.get(1).equals("-p")) {
             String varName = parts.get(2);
@@ -875,7 +892,23 @@ public class Main {
             if (eqIdx > 0) {
                 String varName = arg.substring(0, eqIdx);
                 String varValue = arg.substring(eqIdx + 1);
-                VARIABLES.put(varName, varValue);
+                if (isValidIdentifier(varName)) {
+                    VARIABLES.put(varName, varValue);
+                } else {
+                    writeStderr(
+                            redirection.errorFile,
+                            redirection.errorAppend,
+                            "declare: `" + arg + "': not a valid identifier" + System.lineSeparator());
+                }
+            } else {
+                if (!arg.startsWith("-")) {
+                    if (!isValidIdentifier(arg)) {
+                        writeStderr(
+                                redirection.errorFile,
+                                redirection.errorAppend,
+                                "declare: `" + arg + "': not a valid identifier" + System.lineSeparator());
+                    }
+                }
             }
         }
     }
@@ -1193,7 +1226,17 @@ public class Main {
                     if (eqIdx > 0) {
                         String varName = arg.substring(0, eqIdx);
                         String varValue = arg.substring(eqIdx + 1);
-                        VARIABLES.put(varName, varValue);
+                        if (isValidIdentifier(varName)) {
+                            VARIABLES.put(varName, varValue);
+                        } else {
+                            System.err.print("declare: `" + arg + "': not a valid identifier" + System.lineSeparator());
+                        }
+                    } else {
+                        if (!arg.startsWith("-")) {
+                            if (!isValidIdentifier(arg)) {
+                                System.err.print("declare: `" + arg + "': not a valid identifier" + System.lineSeparator());
+                            }
+                        }
                     }
                 }
             }
