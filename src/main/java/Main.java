@@ -231,6 +231,35 @@ public class Main {
                 continue;
             }
 
+            if (c == '$' && !inSingleQuotes) {
+                int j = i + 1;
+                if (j < input.length()) {
+                    char first = input.charAt(j);
+                    if (Character.isLetter(first) || first == '_') {
+                        j++;
+                        while (j < input.length()) {
+                            char next = input.charAt(j);
+                            if (Character.isLetterOrDigit(next) || next == '_') {
+                                j++;
+                            } else {
+                                break;
+                            }
+                        }
+                        String varName = input.substring(i + 1, j);
+                        String varValue = VARIABLES.get(varName);
+                        if (varValue == null) {
+                            varValue = System.getenv(varName);
+                        }
+                        if (varValue == null) {
+                            varValue = "";
+                        }
+                        current.append(varValue);
+                        i = j - 1;
+                        continue;
+                    }
+                }
+            }
+
             if (c == '\'' && !inDoubleQuotes) {
                 inSingleQuotes = !inSingleQuotes;
                 continue;
