@@ -1079,9 +1079,31 @@ public class Main {
         return rawModeEnabled ? "\r\n" : System.lineSeparator();
     }
 
+    private static void clearLineOnScreen(StringBuilder line) {
+        if (rawModeEnabled) {
+            int len = line.length();
+            for (int i = 0; i < len; i++) {
+                System.out.print("\b \b");
+            }
+            System.out.flush();
+        }
+    }
+
+    private static void setLineOnScreen(StringBuilder line, String newContent) {
+        clearLineOnScreen(line);
+        line.setLength(0);
+        line.append(newContent);
+        if (rawModeEnabled) {
+            System.out.print(newContent);
+            System.out.flush();
+        }
+    }
+
     private static String readLine() throws Exception {
         InputStream in = System.in;
         StringBuilder line = new StringBuilder();
+        int historyIndex = HISTORY.size();
+        String currentTypedLine = "";
 
         while (true) {
             int value = in.read();
@@ -1091,6 +1113,34 @@ public class Main {
                     return null;
                 }
                 return line.toString();
+            }
+
+            if (value == 27) {
+                int next1 = in.read();
+                if (next1 == 91) {
+                    int next2 = in.read();
+                    if (next2 == 65) { // UP
+                        if (historyIndex > 0) {
+                            if (historyIndex == HISTORY.size()) {
+                                currentTypedLine = line.toString();
+                            }
+                            historyIndex--;
+                            setLineOnScreen(line, HISTORY.get(historyIndex));
+                        }
+                        continue;
+                    } else if (next2 == 66) { // DOWN
+                        if (historyIndex < HISTORY.size()) {
+                            historyIndex++;
+                            if (historyIndex == HISTORY.size()) {
+                                setLineOnScreen(line, currentTypedLine);
+                            } else {
+                                setLineOnScreen(line, HISTORY.get(historyIndex));
+                            }
+                        }
+                        continue;
+                    }
+                }
+                continue;
             }
 
             char c = (char) value;
