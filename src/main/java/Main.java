@@ -766,6 +766,77 @@ public class Main {
 
         List<List<String>> commands = splitPipeline(parts);
 
+        // Check if all commands in the pipeline are external (not builtins)
+        boolean allExternal = true;
+        for (List<String> cmd : commands) {
+            if (isPipelineBuiltin(cmd.get(0))) {
+                allExternal = false;
+                break;
+            }
+        }
+
+        if (allExternal) {
+            List<ProcessBuilder> builders = new ArrayList<>();
+            for (int i = 0; i < commands.size(); i++) {
+                List<String> cmd = commands.get(i);
+                ProcessBuilder pb = new ProcessBuilder(cmd);
+                pb.directory(currentDirectory.toFile());
+
+                // Redirect stderr
+                if (redirection.errorFile != null && i == commands.size() - 1) {
+                    File err = currentDirectory.resolve(redirection.errorFile).toFile();
+                    if (redirection.errorAppend) {
+                        pb.redirectError(ProcessBuilder.Redirect.appendTo(err));
+                    } else {
+                        pb.redirectError(err);
+                    }
+                } else {
+                    pb.redirectError(ProcessBuilder.Redirect.INHERIT);
+                }
+
+                // Redirect stdout for the last command
+                if (i == commands.size() - 1) {
+                    if (redirection.outputFile != null) {
+                        File out = currentDirectory.resolve(redirection.outputFile).toFile();
+                        if (redirection.outputAppend) {
+                            pb.redirectOutput(ProcessBuilder.Redirect.appendTo(out));
+                        } else {
+                            pb.redirectOutput(out);
+                        }
+                    } else {
+                        pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
+                    }
+                }
+
+                // Redirect stdin for the first command
+                if (i == 0) {
+                    pb.redirectInput(ProcessBuilder.Redirect.INHERIT);
+                }
+
+                builders.add(pb);
+            }
+
+            if (background) {
+                // If background is requested, start the pipeline in a separate thread
+                Thread thread = new Thread(() -> {
+                    try {
+                        List<Process> processes = ProcessBuilder.startPipeline(builders);
+                        for (Process p : processes) {
+                            p.waitFor();
+                        }
+                    } catch (Exception ignored) {
+                    }
+                });
+                thread.start();
+            } else {
+                List<Process> processes = ProcessBuilder.startPipeline(builders);
+                for (Process p : processes) {
+                    p.waitFor();
+                }
+            }
+            return;
+        }
+
         Runnable pipelineRunner = () -> {
             try {
                 byte[] input = new byte[0];
