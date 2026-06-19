@@ -235,7 +235,22 @@ public class Main {
                 int j = i + 1;
                 if (j < input.length()) {
                     char first = input.charAt(j);
-                    if (Character.isLetter(first) || first == '_') {
+                    if (first == '{') {
+                        int closeBrace = input.indexOf('}', j);
+                        if (closeBrace > j) {
+                            String varName = input.substring(j + 1, closeBrace);
+                            String varValue = VARIABLES.get(varName);
+                            if (varValue == null) {
+                                varValue = System.getenv(varName);
+                            }
+                            if (varValue == null) {
+                                varValue = "";
+                            }
+                            current.append(varValue);
+                            i = closeBrace;
+                            continue;
+                        }
+                    } else if (Character.isLetter(first) || first == '_') {
                         j++;
                         while (j < input.length()) {
                             char next = input.charAt(j);
