@@ -659,6 +659,32 @@ public class Main {
         }
     }
 
+    private static void reapAndPrintCompletedJobs() {
+        reapFinishedJobs();
+
+        int n = JOBS.size();
+        for (int i = 0; i < n; i++) {
+            Job job = JOBS.get(i);
+            if (job.done) {
+                String marker = " ";
+                if (i == n - 1) {
+                    marker = "+";
+                } else if (i == n - 2) {
+                    marker = "-";
+                }
+
+                System.out.format(
+                        "[%d]%s  %-24s%s%n",
+                        job.id,
+                        marker,
+                        "Done",
+                        job.command);
+            }
+        }
+
+        JOBS.removeIf(job -> job.done);
+    }
+
     private static void addJob(Process process, String command) {
 
         // Trim first so trailing whitespace after '&' doesn't hide it,
@@ -1225,6 +1251,7 @@ public class Main {
         enableRawMode();
 
         while (true) {
+            reapAndPrintCompletedJobs();
             System.out.print(PROMPT);
             System.out.flush();
 
