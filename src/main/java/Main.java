@@ -419,7 +419,7 @@ public class Main {
         }
 
         if (command.equals("history")) {
-            runHistory(redirection);
+            runHistory(parts, redirection);
             return;
         }
 
@@ -772,12 +772,21 @@ public class Main {
         JOBS.removeIf(job -> job.done);
     }
 
-    private static void runHistory(Redirection redirection) throws Exception {
-        for (int i = 0; i < HISTORY.size(); i++) {
+    private static void runHistory(List<String> parts, Redirection redirection) throws Exception {
+        int limit = HISTORY.size();
+        if (parts.size() >= 2) {
+            try {
+                limit = Integer.parseInt(parts.get(1));
+            } catch (NumberFormatException ignored) {
+            }
+        }
+
+        int start = Math.max(0, HISTORY.size() - limit);
+        for (int i = start; i < HISTORY.size(); i++) {
             writeStdout(
                     redirection.outputFile,
                     redirection.outputAppend,
-                    String.format("%d %s%n", i + 1, HISTORY.get(i)));
+                    String.format("%5d  %s%n", i + 1, HISTORY.get(i)));
         }
     }
 
@@ -1009,9 +1018,17 @@ public class Main {
         }
 
         if (name.equals("history")) {
+            int limit = HISTORY.size();
+            if (command.size() >= 2) {
+                try {
+                    limit = Integer.parseInt(command.get(1));
+                } catch (NumberFormatException ignored) {
+                }
+            }
+            int start = Math.max(0, HISTORY.size() - limit);
             StringBuilder sb = new StringBuilder();
-            for (int i = 0; i < HISTORY.size(); i++) {
-                sb.append(i + 1).append(" ").append(HISTORY.get(i)).append(System.lineSeparator());
+            for (int i = start; i < HISTORY.size(); i++) {
+                sb.append(String.format("%5d  %s%n", i + 1, HISTORY.get(i)));
             }
             return sb.toString().getBytes();
         }
