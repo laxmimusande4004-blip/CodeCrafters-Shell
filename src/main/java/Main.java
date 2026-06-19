@@ -378,6 +378,7 @@ public class Main {
         }
 
         if (command.equals("exit")) {
+            saveHistoryOnExit();
             restoreTerminal();
             System.exit(0);
         }
@@ -1534,9 +1535,51 @@ public class Main {
         System.out.flush();
     }
 
+    private static void loadHistoryOnStartup() {
+        String histFile = System.getenv("HISTFILE");
+        if (histFile != null) {
+            Path path = currentDirectory.resolve(histFile).normalize();
+            try {
+                if (Files.exists(path)) {
+                    List<String> lines = Files.readAllLines(path);
+                    for (String line : lines) {
+                        if (!line.trim().isEmpty()) {
+                            HISTORY.add(line);
+                        }
+                    }
+                }
+            } catch (IOException ignored) {
+            }
+            lastAppendedIndex = HISTORY.size();
+        }
+    }
+
+    private static void saveHistoryOnExit() {
+        String histFile = System.getenv("HISTFILE");
+        if (histFile != null) {
+            Path path = currentDirectory.resolve(histFile).normalize();
+            try {
+                StringBuilder sb = new StringBuilder();
+                int limit = HISTORY.size();
+                for (int i = lastAppendedIndex; i < limit; i++) {
+                    sb.append(HISTORY.get(i)).append("\n");
+                }
+                Files.writeString(
+                        path,
+                        sb.toString(),
+                        StandardOpenOption.CREATE,
+                        StandardOpenOption.WRITE,
+                        StandardOpenOption.APPEND);
+                lastAppendedIndex = limit;
+            } catch (IOException ignored) {
+            }
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         Runtime.getRuntime().addShutdownHook(new Thread(Main::restoreTerminal));
         enableRawMode();
+        loadHistoryOnStartup();
 
         while (true) {
             reapAndPrintCompletedJobs();
@@ -1552,6 +1595,7 @@ public class Main {
             executeCommand(input);
         }
 
+        saveHistoryOnExit();
         restoreTerminal();
     }
 }
