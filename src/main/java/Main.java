@@ -653,8 +653,14 @@ public class Main {
 
     private static void reapFinishedJobs() {
         for (Job job : JOBS) {
-            if (!job.done && !job.process.isAlive()) {
-                job.done = true;
+            if (!job.done) {
+                try {
+                    if (job.process.waitFor(5, java.util.concurrent.TimeUnit.MILLISECONDS)) {
+                        job.done = true;
+                    }
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
             }
         }
     }
