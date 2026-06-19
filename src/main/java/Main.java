@@ -773,6 +773,23 @@ public class Main {
     }
 
     private static void runHistory(List<String> parts, Redirection redirection) throws Exception {
+        if (parts.size() >= 3 && parts.get(1).equals("-r")) {
+            String filePathString = parts.get(2);
+            Path path = currentDirectory.resolve(filePathString).normalize();
+            try {
+                if (Files.exists(path)) {
+                    List<String> lines = Files.readAllLines(path);
+                    for (String line : lines) {
+                        if (!line.trim().isEmpty()) {
+                            HISTORY.add(line);
+                        }
+                    }
+                }
+            } catch (IOException ignored) {
+            }
+            return;
+        }
+
         int limit = HISTORY.size();
         if (parts.size() >= 2) {
             try {
@@ -1018,6 +1035,23 @@ public class Main {
         }
 
         if (name.equals("history")) {
+            if (command.size() >= 3 && command.get(1).equals("-r")) {
+                String filePathString = command.get(2);
+                Path path = currentDirectory.resolve(filePathString).normalize();
+                try {
+                    if (Files.exists(path)) {
+                        List<String> lines = Files.readAllLines(path);
+                        for (String line : lines) {
+                            if (!line.trim().isEmpty()) {
+                                HISTORY.add(line);
+                            }
+                        }
+                    }
+                } catch (IOException ignored) {
+                }
+                return new byte[0];
+            }
+
             int limit = HISTORY.size();
             if (command.size() >= 2) {
                 try {
