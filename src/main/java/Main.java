@@ -26,6 +26,7 @@ public class Main {
             new HashMap<>();
     private static final List<Job> JOBS = new ArrayList<>();
     private static final List<String> HISTORY = new ArrayList<>();
+    private static int lastAppendedIndex = 0;
 
     private static Path currentDirectory = Paths.get(System.getProperty("user.dir"))
             .toAbsolutePath()
@@ -787,6 +788,7 @@ public class Main {
                 }
             } catch (IOException ignored) {
             }
+            lastAppendedIndex = HISTORY.size();
             return;
         }
 
@@ -799,6 +801,28 @@ public class Main {
                     sb.append(h).append("\n");
                 }
                 Files.writeString(path, sb.toString());
+            } catch (IOException ignored) {
+            }
+            lastAppendedIndex = HISTORY.size();
+            return;
+        }
+
+        if (parts.size() >= 3 && parts.get(1).equals("-a")) {
+            String filePathString = parts.get(2);
+            Path path = currentDirectory.resolve(filePathString).normalize();
+            try {
+                StringBuilder sb = new StringBuilder();
+                int limit = HISTORY.size();
+                for (int i = lastAppendedIndex; i < limit; i++) {
+                    sb.append(HISTORY.get(i)).append("\n");
+                }
+                Files.writeString(
+                        path,
+                        sb.toString(),
+                        StandardOpenOption.CREATE,
+                        StandardOpenOption.WRITE,
+                        StandardOpenOption.APPEND);
+                lastAppendedIndex = limit;
             } catch (IOException ignored) {
             }
             return;
@@ -1063,6 +1087,7 @@ public class Main {
                     }
                 } catch (IOException ignored) {
                 }
+                lastAppendedIndex = HISTORY.size();
                 return new byte[0];
             }
 
@@ -1075,6 +1100,28 @@ public class Main {
                         sb.append(h).append("\n");
                     }
                     Files.writeString(path, sb.toString());
+                } catch (IOException ignored) {
+                }
+                lastAppendedIndex = HISTORY.size();
+                return new byte[0];
+            }
+
+            if (command.size() >= 3 && command.get(1).equals("-a")) {
+                String filePathString = command.get(2);
+                Path path = currentDirectory.resolve(filePathString).normalize();
+                try {
+                    StringBuilder sb = new StringBuilder();
+                    int limit = HISTORY.size();
+                    for (int i = lastAppendedIndex; i < limit; i++) {
+                        sb.append(HISTORY.get(i)).append("\n");
+                    }
+                    Files.writeString(
+                            path,
+                            sb.toString(),
+                            StandardOpenOption.CREATE,
+                            StandardOpenOption.WRITE,
+                            StandardOpenOption.APPEND);
+                    lastAppendedIndex = limit;
                 } catch (IOException ignored) {
                 }
                 return new byte[0];
