@@ -20,7 +20,7 @@ public class Main {
 
     private static final String PROMPT = "$ ";
     private static final List<String> BUILTINS = Arrays.asList(
-            "echo", "exit", "type", "pwd", "cd", "complete", "jobs", "history");
+            "echo", "exit", "type", "pwd", "cd", "complete", "jobs", "history", "declare");
 
     private static final Map<String, CompletionSpec> PROGRAMMABLE_COMPLETIONS =
             new HashMap<>();
@@ -422,6 +422,11 @@ public class Main {
 
         if (command.equals("history")) {
             runHistory(parts, redirection);
+            return;
+        }
+
+        if (command.equals("declare")) {
+            runDeclare(parts, redirection);
             return;
         }
 
@@ -846,6 +851,9 @@ public class Main {
         }
     }
 
+    private static void runDeclare(List<String> parts, Redirection redirection) throws Exception {
+    }
+
     private static void runPipeline(
             List<String> parts,
             Redirection redirection,
@@ -1032,7 +1040,8 @@ public class Main {
         return command.equals("echo")
                 || command.equals("pwd")
                 || command.equals("type")
-                || command.equals("history");
+                || command.equals("history")
+                || command.equals("declare");
     }
 
     private static byte[] runBuiltinForPipeline(
@@ -1141,6 +1150,10 @@ public class Main {
                 sb.append(String.format("%5d  %s%n", i + 1, HISTORY.get(i)));
             }
             return sb.toString().getBytes();
+        }
+
+        if (name.equals("declare")) {
+            return new byte[0];
         }
 
         return input;
