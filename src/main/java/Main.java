@@ -866,6 +866,17 @@ public class Main {
                         redirection.outputAppend,
                         "declare -- " + varName + "=\"" + VARIABLES.get(varName) + "\"" + System.lineSeparator());
             }
+            return;
+        }
+
+        for (int i = 1; i < parts.size(); i++) {
+            String arg = parts.get(i);
+            int eqIdx = arg.indexOf('=');
+            if (eqIdx > 0) {
+                String varName = arg.substring(0, eqIdx);
+                String varValue = arg.substring(eqIdx + 1);
+                VARIABLES.put(varName, varValue);
+            }
         }
     }
 
@@ -1174,6 +1185,16 @@ public class Main {
                     System.err.print("declare: " + varName + ": not found" + System.lineSeparator());
                 } else {
                     return ("declare -- " + varName + "=\"" + VARIABLES.get(varName) + "\"" + System.lineSeparator()).getBytes();
+                }
+            } else {
+                for (int i = 1; i < command.size(); i++) {
+                    String arg = command.get(i);
+                    int eqIdx = arg.indexOf('=');
+                    if (eqIdx > 0) {
+                        String varName = arg.substring(0, eqIdx);
+                        String varValue = arg.substring(eqIdx + 1);
+                        VARIABLES.put(varName, varValue);
+                    }
                 }
             }
             return new byte[0];
