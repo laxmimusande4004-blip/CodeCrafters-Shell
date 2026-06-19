@@ -24,6 +24,7 @@ public class Main {
 
     private static final Map<String, CompletionSpec> PROGRAMMABLE_COMPLETIONS =
             new HashMap<>();
+    private static final Map<String, String> VARIABLES = new HashMap<>();
     private static final List<Job> JOBS = new ArrayList<>();
     private static final List<String> HISTORY = new ArrayList<>();
     private static int lastAppendedIndex = 0;
@@ -852,6 +853,20 @@ public class Main {
     }
 
     private static void runDeclare(List<String> parts, Redirection redirection) throws Exception {
+        if (parts.size() >= 3 && parts.get(1).equals("-p")) {
+            String varName = parts.get(2);
+            if (!VARIABLES.containsKey(varName)) {
+                writeStderr(
+                        redirection.errorFile,
+                        redirection.errorAppend,
+                        "declare: " + varName + ": not found" + System.lineSeparator());
+            } else {
+                writeStdout(
+                        redirection.outputFile,
+                        redirection.outputAppend,
+                        "declare -- " + varName + "=\"" + VARIABLES.get(varName) + "\"" + System.lineSeparator());
+            }
+        }
     }
 
     private static void runPipeline(
@@ -1153,6 +1168,14 @@ public class Main {
         }
 
         if (name.equals("declare")) {
+            if (command.size() >= 3 && command.get(1).equals("-p")) {
+                String varName = command.get(2);
+                if (!VARIABLES.containsKey(varName)) {
+                    System.err.print("declare: " + varName + ": not found" + System.lineSeparator());
+                } else {
+                    return ("declare -- " + varName + "=\"" + VARIABLES.get(varName) + "\"" + System.lineSeparator()).getBytes();
+                }
+            }
             return new byte[0];
         }
 
