@@ -20,11 +20,12 @@ public class Main {
 
     private static final String PROMPT = "$ ";
     private static final List<String> BUILTINS = Arrays.asList(
-            "echo", "exit", "type", "pwd", "cd", "complete", "jobs");
+            "echo", "exit", "type", "pwd", "cd", "complete", "jobs", "history");
 
     private static final Map<String, CompletionSpec> PROGRAMMABLE_COMPLETIONS =
             new HashMap<>();
     private static final List<Job> JOBS = new ArrayList<>();
+    private static final List<String> HISTORY = new ArrayList<>();
 
     private static Path currentDirectory = Paths.get(System.getProperty("user.dir"))
             .toAbsolutePath()
@@ -355,6 +356,8 @@ public class Main {
             return;
         }
 
+        HISTORY.add(input);
+
         Redirection redirection = extractRedirection(parts);
         boolean background = isBackgroundJob(parts);
 
@@ -412,6 +415,11 @@ public class Main {
 
         if (command.equals("jobs")) {
             runJobs(redirection);
+            return;
+        }
+
+        if (command.equals("history")) {
+            runHistory(redirection);
             return;
         }
 
@@ -764,6 +772,15 @@ public class Main {
         JOBS.removeIf(job -> job.done);
     }
 
+    private static void runHistory(Redirection redirection) throws Exception {
+        for (int i = 0; i < HISTORY.size(); i++) {
+            writeStdout(
+                    redirection.outputFile,
+                    redirection.outputAppend,
+                    String.format("%d %s%n", i + 1, HISTORY.get(i)));
+        }
+    }
+
     private static void runPipeline(
             List<String> parts,
             Redirection redirection,
@@ -949,7 +966,8 @@ public class Main {
     private static boolean isPipelineBuiltin(String command) {
         return command.equals("echo")
                 || command.equals("pwd")
-                || command.equals("type");
+                || command.equals("type")
+                || command.equals("history");
     }
 
     private static byte[] runBuiltinForPipeline(
@@ -988,6 +1006,14 @@ public class Main {
 
             return (target + ": not found"
                     + System.lineSeparator()).getBytes();
+        }
+
+        if (name.equals("history")) {
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < HISTORY.size(); i++) {
+                sb.append(i + 1).append(" ").append(HISTORY.get(i)).append(System.lineSeparator());
+            }
+            return sb.toString().getBytes();
         }
 
         return input;
