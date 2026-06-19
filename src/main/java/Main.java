@@ -32,7 +32,7 @@ public class Main {
 
     private static boolean rawModeEnabled = false;
     private static boolean lastTabCompletedNothing = false;
-    private static int nextJobId = 1;
+
 
     private static class Redirection {
         String outputFile;
@@ -696,7 +696,16 @@ public class Main {
             command = command.substring(0, command.length() - 1).trim();
         }
 
-        int jobId = nextJobId++;
+        int jobId = 1;
+        if (!JOBS.isEmpty()) {
+            int maxId = 0;
+            for (Job job : JOBS) {
+                if (job.id > maxId) {
+                    maxId = job.id;
+                }
+            }
+            jobId = maxId + 1;
+        }
 
         JOBS.add(new Job(jobId, process, command));
 
