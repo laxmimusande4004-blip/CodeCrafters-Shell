@@ -790,6 +790,20 @@ public class Main {
             return;
         }
 
+        if (parts.size() >= 3 && parts.get(1).equals("-w")) {
+            String filePathString = parts.get(2);
+            Path path = currentDirectory.resolve(filePathString).normalize();
+            try {
+                StringBuilder sb = new StringBuilder();
+                for (String h : HISTORY) {
+                    sb.append(h).append("\n");
+                }
+                Files.writeString(path, sb.toString());
+            } catch (IOException ignored) {
+            }
+            return;
+        }
+
         int limit = HISTORY.size();
         if (parts.size() >= 2) {
             try {
@@ -1047,6 +1061,20 @@ public class Main {
                             }
                         }
                     }
+                } catch (IOException ignored) {
+                }
+                return new byte[0];
+            }
+
+            if (command.size() >= 3 && command.get(1).equals("-w")) {
+                String filePathString = command.get(2);
+                Path path = currentDirectory.resolve(filePathString).normalize();
+                try {
+                    StringBuilder sb = new StringBuilder();
+                    for (String h : HISTORY) {
+                        sb.append(h).append("\n");
+                    }
+                    Files.writeString(path, sb.toString());
                 } catch (IOException ignored) {
                 }
                 return new byte[0];
